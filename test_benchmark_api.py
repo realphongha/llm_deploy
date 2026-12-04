@@ -171,11 +171,23 @@ def test_cache_bust():
   print("OK cache bust")
 
 
+def test_normalize_url():
+  want = "http://localhost:8007/v1"
+  for u in ["localhost:8007", "localhost:8007/", "localhost:8007/v1",
+            "localhost:8007/v1/", "http://localhost:8007",
+            "http://localhost:8007/v1", " http://localhost:8007/ "]:
+    assert b.normalize_url(u) == want, (u, b.normalize_url(u))
+  assert b.normalize_url("https://h.example/v1") == "https://h.example/v1"
+  assert b.normalize_url("https://h.example/api") == "https://h.example/api/v1"
+  print("OK normalize url")
+
+
 if __name__ == "__main__":
   test_prompt_corpus()
   test_chunking()
   test_chunk_ordering()
   test_aggregation_math()
   test_cache_bust()
+  test_normalize_url()
   test_report_smoke()
   print("\nALL STATIC CHECKS PASSED")

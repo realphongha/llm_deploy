@@ -27,10 +27,12 @@ Usage:
 
 import argparse
 import asyncio
+import re
 import secrets
 import sys
 import time
 from dataclasses import dataclass
+from urllib.parse import urlsplit, urlunsplit
 
 from openai import AsyncOpenAI
 
@@ -1183,6 +1185,19 @@ def padded_chunks(specs: list, size: int) -> list:
   return chunks
 
 
+def normalize_url(url: str) -> str:
+  """Turns 'localhost:8007', '10.0.0.5:8000/v1/', 'https://h/v1' etc. into a
+  full OpenAI base URL: scheme defaults to http://, path defaults to /v1."""
+  url = url.strip()
+  if not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", url):
+    url = "http://" + url
+  parts = urlsplit(url)
+  path = parts.path.rstrip("/")
+  if not path.endswith("/v1"):
+    path += "/v1"
+  return urlunsplit((parts.scheme, parts.netloc, path, "", ""))
+
+
 async def fetch_first_model(client: AsyncOpenAI) -> str:
   """Queries /v1/models endpoint and returns the first available model ID."""
   try:
@@ -1494,7 +1509,9 @@ async def main():
       "--url",
       type=str,
       default="http://localhost:8002/v1",
-      help="Base URL of OpenAI compatible server",
+      help="Base URL of OpenAI compatible server. Scheme and /v1 are "
+           "optional: localhost:8007, http://host:8007 and "
+           "http://host:8007/v1 all work",
   )
   parser.add_argument(
       "--model",
@@ -1585,6 +1602,7 @@ async def main():
           f"{', '.join(too_long)}"
       )
 
+  args.url = normalize_url(args.url)
   client = AsyncOpenAI(base_url=args.url, api_key=args.key)
 
   # Auto-resolve model if not explicitly provided
