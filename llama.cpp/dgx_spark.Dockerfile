@@ -5,12 +5,12 @@ FROM nvidia/cuda:13.0.2-devel-ubuntu24.04
 ARG LLAMA_CPP_FORK=https://github.com/ggml-org/llama.cpp
 # What to build. LLAMA_CPP_TAG may be any of:
 #   - branch : master
-#   - tag    : b8720
+#   - tag    : v1.1.1
 #   - commit : a full 40-char git sha
 #   - PR     : pull/<id>/head  (PR tip)  or  pull/<id>/merge (PR merged into base)
 # For a PR from a fork, set LLAMA_CPP_FORK to the fork URL and
 # LLAMA_CPP_TAG to the fork's branch name (or a commit on that fork).
-ARG LLAMA_CPP_TAG=b8720
+ARG LLAMA_CPP_TAG=v1.1.1
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV LD_LIBRARY_PATH=/usr/local/cuda-13/compat
