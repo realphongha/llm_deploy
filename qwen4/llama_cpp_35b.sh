@@ -20,7 +20,7 @@ docker run --gpus all --rm -it \
     -b 2048 -ub 2048 --cache-type-k q8_0 --cache-type-v q8_0 \
     --image-min-tokens 1024 \
     --temperature 1.0 --top_p 0.95 --top_k 20 --min_p 0.0 --presence_penalty 0.0 --repeat_penalty 1.0 \
-    --reasoning-effort high --reasoning on --reasoning-preserve \
+    --reasoning-effort low --reasoning on --reasoning-preserve \
     --spec-type draft-mtp --spec-draft-n-max 2 \
     --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
     # --temperature 0.7 --top_p 0.80 --top_k 20 --min_p 0.0 --presence_penalty 1.5 --repeat_penalty 1.0 \
