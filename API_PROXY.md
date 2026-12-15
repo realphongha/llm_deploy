@@ -43,7 +43,7 @@ Set `MODEL_MAP_CONFIG=/path/to/file` env var to use a different file. Default: `
 | `default_model` | ✅ | Model name when alias omits it |
 | `api_key` | ❌ | Default API key. `$VAR` reads env var |
 | `options` | ❌ | Default params merged into every request body (shallow) |
-| `extra_kwargs` | ❌ | Default params merged into `extra_body` (deep merge) |
+| `extra_kwargs` | ❌ | Default params deep-merged into the top level of the request body (backends ignore a literal `extra_body` key) |
 
 ### Per-alias keys (under `models.<name>`)
 
@@ -97,7 +97,7 @@ models:
 ### Merge behavior
 
 - **`options`** → shallow merge into request body. Alias values override top-level keys.
-- **`extra_kwargs`** → deep merge into `extra_body`. Nested dicts preserved — alias can add `chat_template_kwargs` without losing top-level `top_k`, `min_p`, etc.
+- **`extra_kwargs`** → deep merge into the request body (top level). A client-sent `extra_body` is flattened the same way. Nested dicts preserved — alias can add `chat_template_kwargs` without losing top-level `top_k`, `min_p`, etc.
 
 ## Routes
 

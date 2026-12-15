@@ -37,7 +37,7 @@ app = Flask(__name__)
 #   default_model:    "unsloth/DeepSeek-V4-Flash-GGUF:UD-IQ3_XXS"  # required
 #   api_key:          "$OPENROUTER_API_KEY"              # optional, $ prefix = env var
 #   options:          { temperature: 1.0, top_p: 0.95 }   # optional, top-level API params
-#   extra_kwargs:     { top_k: 20 }                       # optional, merged into extra_body
+#   extra_kwargs:     { top_k: 20 }                       # optional, deep-merged into the request body
 #   models:
 #     smart:
 #       model: "qwen3.6-27b"
@@ -163,10 +163,14 @@ def proxy_chat(target_api_base, target_model, body, stream,
     # Merge options (top-level API params like temperature)
     if options:
         body.update(options)
-    # Merge extra_kwargs into extra_body (deep merge so nested keys survive)
+    # "extra_body" is an OpenAI-SDK-only concept (the SDK flattens it into the JSON body); backends
+    # (llama.cpp, vLLM, Basalt) ignore a literal "extra_body" key.  Flatten any the client sent,
+    # then deep-merge extra_kwargs into the top level so nested keys (chat_template_kwargs) survive.
+    client_extra = body.pop("extra_body", None)
+    if isinstance(client_extra, dict):
+        body = _deep_merge(body, client_extra)
     if extra_kwargs:
-        existing = body.get("extra_body", {})
-        body["extra_body"] = _deep_merge(existing, extra_kwargs)
+        body = _deep_merge(body, extra_kwargs)
 
     if stream:
         def generate():
